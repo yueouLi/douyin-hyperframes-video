@@ -1,0 +1,7 @@
+interface:
+  display_name: "Douyin HyperFrames Video"
+  short_description: "抖音风格 HyperFrames 短视频模板与动效"
+  brand_color: "#F5C518"
+  default_prompt: "Use $douyin-hyperframes-video to turn this short-video script into a branded HyperFrames composition."
+policy:
+  allow_implicit_invocation: true

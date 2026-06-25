@@ -1,0 +1,539 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;700;900&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #0d0d0d; overflow: hidden; }
+
+    #bg {
+      position: absolute; inset: 0;
+      background-color: #0d0d0d;
+      background-image:
+        linear-gradient(rgba(245,197,24,0.10) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,197,24,0.10) 1px, transparent 1px);
+      background-size: 64px 64px;
+      z-index: 1;
+    }
+
+    .broll { position: absolute; inset: 0; z-index: 2; overflow: hidden; }
+    .broll video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .broll-scrim {
+      position: absolute; inset: 0;
+      background: rgba(13,13,13,0.58);
+      background-image:
+        linear-gradient(rgba(245,197,24,0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(245,197,24,0.06) 1px, transparent 1px);
+      background-size: 64px 64px;
+    }
+
+    #brand { position: absolute; inset: 0; z-index: 100; pointer-events: none; }
+    .brand-logo {
+      position: absolute; top: 20px; left: 20px;
+      height: 100px; width: 100px; object-fit: cover; border-radius: 8px;
+      box-shadow: 0 3px 14px rgba(0,0,0,0.5);
+    }
+    .brand-series {
+      position: absolute; top: 38px; left: 50%; transform: translateX(-50%);
+      color: rgba(210,210,210,0.72); font-size: 26px;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-weight: 300; letter-spacing: 0.15em; white-space: nowrap;
+    }
+    .brand-line {
+      position: absolute; top: 74px; left: 50%; transform: translateX(-50%);
+      width: 80px; height: 1px; background: rgba(245,197,24,0.35);
+    }
+    .brand-note {
+      position: absolute; top: 30px; right: 22px;
+      color: rgba(180,180,180,0.45); font-size: 15px;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-weight: 300; white-space: nowrap;
+    }
+
+    .scene { position: absolute; inset: 0; z-index: 10; }
+    .scene-inner {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column; justify-content: center;
+      padding: 160px 96px 160px; gap: 26px; box-sizing: border-box;
+    }
+    .tag {
+      display: inline-flex; align-items: center;
+      background: #f5c518; color: #0d0d0d;
+      font-size: 22px; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-weight: 700; padding: 7px 22px; border-radius: 3px;
+      letter-spacing: 0.04em; width: fit-content;
+    }
+    .tag.tag-muted {
+      background: rgba(245,197,24,0.18); color: #f5c518;
+      border: 1px solid rgba(245,197,24,0.4);
+    }
+    .headline {
+      color: #fff; font-size: 90px;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-weight: 900; line-height: 1.22;
+    }
+    .headline .hl { color: #f5c518; }
+    .body-text {
+      color: rgba(255,255,255,0.68); font-size: 33px;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-weight: 400; line-height: 1.65;
+    }
+    .body-text .hl { color: #f5c518; font-weight: 700; }
+    .body-text .dim { color: rgba(255,255,255,0.42); font-size: 28px; }
+
+    .salary-row { display: flex; flex-direction: column; gap: 14px; margin-top: 6px; }
+    .salary-item { display: flex; align-items: center; gap: 20px; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; }
+    .salary-label { color: rgba(255,255,255,0.50); font-size: 24px; font-weight: 400; width: 220px; flex-shrink: 0; }
+    .salary-bar-wrap { flex: 1; height: 9px; background: rgba(255,255,255,0.08); border-radius: 5px; overflow: hidden; }
+    .salary-bar { height: 100%; background: #f5c518; border-radius: 5px; }
+    .salary-num { color: #f5c518; font-size: 27px; font-weight: 700; white-space: nowrap; width: 210px; text-align: right; }
+
+    .rank-list { display: flex; flex-direction: column; gap: 14px; margin-top: 8px; }
+    .rank-item { display: flex; align-items: center; gap: 22px; }
+    .rank-num {
+      width: 50px; height: 50px; border-radius: 6px;
+      background: #f5c518; color: #0d0d0d;
+      font-family: 'Impact', 'Arial Black', sans-serif; font-size: 28px; font-weight: 900;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .rank-num.silver { background: rgba(255,255,255,0.22); color: #fff; }
+    .rank-num.bronze { background: rgba(255,255,255,0.12); color: rgba(255,255,255,0.7); }
+    .rank-num.faint  { background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.5); }
+    .rank-name { color: #fff; font-size: 30px; font-weight: 700; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; }
+    .rank-note { color: rgba(255,255,255,0.42); font-size: 23px; font-weight: 300; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; margin-left: auto; }
+
+    .dir-grid { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 8px; }
+    .dir-pill {
+      background: rgba(245,197,24,0.10); border: 1px solid rgba(245,197,24,0.30);
+      color: rgba(255,255,255,0.85); font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-size: 26px; font-weight: 400; padding: 10px 24px; border-radius: 5px; white-space: nowrap;
+    }
+    .dir-pill .pill-sub { font-size: 19px; color: rgba(255,255,255,0.42); margin-left: 8px; }
+
+    .moat-row { display: flex; gap: 20px; margin-top: 10px; }
+    .moat-card {
+      flex: 1; background: rgba(245,197,24,0.07); border: 1px solid rgba(245,197,24,0.22);
+      border-radius: 8px; padding: 22px 24px; display: flex; flex-direction: column; gap: 9px;
+    }
+    .moat-icon { font-size: 30px; color: #f5c518; font-weight: 700; font-family: 'Noto Sans SC', sans-serif; }
+    .moat-title { color: #fff; font-size: 27px; font-weight: 700; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; }
+    .moat-desc { color: rgba(255,255,255,0.48); font-size: 20px; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; line-height: 1.5; }
+
+    .warn-stripe {
+      display: flex; align-items: center; gap: 16px;
+      background: rgba(245,197,24,0.08); border-left: 4px solid #f5c518;
+      padding: 14px 22px; border-radius: 0 5px 5px 0; margin-top: 6px;
+    }
+    .warn-text { color: rgba(255,255,255,0.70); font-size: 27px; font-family: 'Noto Sans SC', 'PingFang SC', sans-serif; font-weight: 400; }
+    .warn-text strong { color: #f5c518; font-weight: 700; }
+
+    /* ── Number cards ── */
+    .num-card { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; z-index: 50; }
+    .big-num {
+      font-size: 420px; font-weight: 900; color: #f5c518;
+      font-family: 'Impact', 'Arial Black', sans-serif; line-height: 1;
+      text-shadow: 0 0 120px rgba(245,197,24,0.22); font-variant-numeric: tabular-nums;
+    }
+
+    /* ── Subtitle / Caption bar ── */
+    .cap-bar {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      z-index: 30;
+      padding: 0 60px 28px;
+      /* no bg — text sits over a drop-shadow for legibility */
+    }
+    .cap-text {
+      display: block;
+      color: #fff;
+      font-size: 36px;
+      font-family: 'Noto Sans SC', 'PingFang SC', sans-serif;
+      font-weight: 700;
+      text-align: center;
+      letter-spacing: 0.01em;
+      line-height: 1.5;
+      /* two-layer shadow: dark outline + soft glow, no box needed */
+      text-shadow:
+        0 0 3px #000, 0 0 3px #000, 0 0 3px #000,
+        1px 1px 0 #000, -1px -1px 0 #000,
+        1px -1px 0 #000, -1px 1px 0 #000,
+        0 3px 18px rgba(0,0,0,0.85);
+    }
+    .cap-text .hl { color: #f5c518; }
+
+    /* ── Glow dots ── */
+    .glow-dot {
+      position: absolute; border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,197,24,0.08) 0%, transparent 70%);
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<div data-composition-id="root" data-start="0" data-width="1920" data-height="1080">
+
+  <!-- ━━━ Grid bg ━━━ -->
+  <div id="bg" class="clip" data-start="0" data-duration="50" data-track-index="0">
+    <div class="glow-dot" id="glow1" style="width:600px;height:600px;top:-120px;left:-80px;"></div>
+    <div class="glow-dot" id="glow2" style="width:520px;height:520px;bottom:-80px;right:-60px;"></div>
+  </div>
+
+  <!-- ━━━ B-roll ━━━ -->
+  <div id="br1" class="clip broll" data-start="0"  data-duration="12" data-track-index="1">
+    <video src="clip1.mp4" muted playsinline></video><div class="broll-scrim"></div>
+  </div>
+  <div id="br2" class="clip broll" data-start="18" data-duration="12" data-track-index="1">
+    <video src="clip2.mp4" muted playsinline></video><div class="broll-scrim"></div>
+  </div>
+  <div id="br3" class="clip broll" data-start="36" data-duration="8"  data-track-index="1">
+    <video src="clip3.mp4" muted playsinline></video><div class="broll-scrim"></div>
+  </div>
+
+  <!-- ━━━ Brand overlay ━━━ -->
+  <div id="brand" class="clip" data-start="0" data-duration="50" data-track-index="9">
+    <img class="brand-logo" src="assets/logo.jpg" alt="时老师" />
+    <div class="brand-series">升学指南</div>
+    <div class="brand-line"></div>
+    <div class="brand-note">注：视频部分素材仅供参考</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  CONTENT SCENES  (track 3)                -->
+  <!-- ══════════════════════════════════════════ -->
+
+  <!-- SCENE 1: 开篇 0–7s -->
+  <div id="s1" class="clip scene" data-start="0" data-duration="7" data-track-index="3">
+    <div class="scene-inner">
+      <div id="s1-tag" class="tag">2025真实数据</div>
+      <div id="s1-head" class="headline">
+        会计学<br>文科<span class="hl">最稳</span>就业专业？
+      </div>
+      <div id="s1-body" class="body-text">
+        全国在读超<span class="hl">百万人</span>，每年毕业生超60万<br>
+        <span class="dim">高就业率背后，真相远比你想的复杂</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUMBER 1  7–9s -->
+  <div id="n1" class="clip num-card" data-start="7" data-duration="2" data-track-index="3">
+    <div id="num1" class="big-num">1</div>
+  </div>
+
+  <!-- SCENE 2: 就业率 9–16s -->
+  <div id="s2" class="clip scene" data-start="9" data-duration="7" data-track-index="3">
+    <div class="scene-inner">
+      <div id="s2-tag" class="tag">就业率</div>
+      <div id="s2-head" class="headline">
+        <span class="hl">90%+</span> 就业率<br>文科出口最广专业
+      </div>
+      <div id="s2-body" class="body-text">
+        "文科第一"说法<span class="hl">缺乏</span>麦可思数据支撑<br>
+        真正的优势是：<span class="hl">需求口子多、覆盖广</span>
+      </div>
+      <div id="s2-warn" class="warn-stripe">
+        <div class="warn-text">综合排名：985院校 <strong>第3</strong>，双非院校 <strong>毫无疑问第1</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUMBER 2  16–18s -->
+  <div id="n2" class="clip num-card" data-start="16" data-duration="2" data-track-index="3">
+    <div id="num2" class="big-num">2</div>
+  </div>
+
+  <!-- SCENE 3: 薪资 18–26s -->
+  <div id="s3" class="clip scene" data-start="18" data-duration="8" data-track-index="3">
+    <div class="scene-inner" style="gap:20px;">
+      <div id="s3-tag" class="tag">2025真实薪资</div>
+      <div id="s3-head" class="headline" style="font-size:76px;">
+        应届 <span class="hl">6K~1.2万</span>/月起步
+      </div>
+      <div id="s3-bars" class="salary-row">
+        <div class="salary-item">
+          <div class="salary-label">应届一线城市</div>
+          <div class="salary-bar-wrap"><div class="salary-bar" style="width:20%"></div></div>
+          <div class="salary-num">6K~1.2万/月</div>
+        </div>
+        <div class="salary-item">
+          <div class="salary-label">CPA持证</div>
+          <div class="salary-bar-wrap"><div class="salary-bar" style="width:42%"></div></div>
+          <div class="salary-num">15~30万/年</div>
+        </div>
+        <div class="salary-item">
+          <div class="salary-label">四大应届</div>
+          <div class="salary-bar-wrap"><div class="salary-bar" style="width:32%"></div></div>
+          <div class="salary-num">10~18万/年</div>
+        </div>
+        <div class="salary-item">
+          <div class="salary-label">四大经理 5年</div>
+          <div class="salary-bar-wrap"><div class="salary-bar" style="width:65%"></div></div>
+          <div class="salary-num">40~60万/年</div>
+        </div>
+        <div class="salary-item">
+          <div class="salary-label">四大合伙人</div>
+          <div class="salary-bar-wrap"><div class="salary-bar" style="width:100%"></div></div>
+          <div class="salary-num">150万+/年</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUMBER 3  26–28s -->
+  <div id="n3" class="clip num-card" data-start="26" data-duration="2" data-track-index="3">
+    <div id="num3" class="big-num">3</div>
+  </div>
+
+  <!-- SCENE 4: 就业方向 28–34s -->
+  <div id="s4" class="clip scene" data-start="28" data-duration="6" data-track-index="3">
+    <div class="scene-inner">
+      <div id="s4-tag" class="tag">5大就业方向</div>
+      <div id="s4-head" class="headline" style="font-size:78px;">
+        路径清晰，<span class="hl">选对赛道</span>是关键
+      </div>
+      <div id="s4-dirs" class="dir-grid">
+        <div class="dir-pill">四大事务所<span class="pill-sub">普华·德勤·毕马威·安永</span></div>
+        <div class="dir-pill">银行 / 金融机构<span class="pill-sub">月薪10K+</span></div>
+        <div class="dir-pill">企业财务<span class="pill-sub">出纳→CFO</span></div>
+        <div class="dir-pill">税务 / 事业单位<span class="pill-sub">考税务师</span></div>
+        <div class="dir-pill">投行 / 券商<span class="pill-sub">需CPA+CFA</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUMBER 4  34–36s -->
+  <div id="n4" class="clip num-card" data-start="34" data-duration="2" data-track-index="3">
+    <div id="num4" class="big-num">4</div>
+  </div>
+
+  <!-- SCENE 5: 院校 36–42s -->
+  <div id="s5" class="clip scene" data-start="36" data-duration="6" data-track-index="3">
+    <div class="scene-inner" style="gap:18px;">
+      <div id="s5-tag" class="tag">2025软科专业排名</div>
+      <div id="s5-head" class="headline" style="font-size:70px;">
+        会计学 <span class="hl">TOP5</span> 院校
+      </div>
+      <div id="s5-ranks" class="rank-list">
+        <div class="rank-item"><div class="rank-num">1</div><div class="rank-name">上海财经大学</div><div class="rank-note">A+ 级</div></div>
+        <div class="rank-item"><div class="rank-num silver">2</div><div class="rank-name">中国人民大学</div><div class="rank-note">A+ 级</div></div>
+        <div class="rank-item"><div class="rank-num bronze">3</div><div class="rank-name">厦门大学</div><div class="rank-note">A+ 级</div></div>
+        <div class="rank-item"><div class="rank-num faint">4</div><div class="rank-name">西安交通大学</div><div class="rank-note">A+ 级</div></div>
+        <div class="rank-item"><div class="rank-num faint">5</div><div class="rank-name">北京大学</div><div class="rank-note">A+ 级</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- NUMBER !  42–44s -->
+  <div id="n5" class="clip num-card" data-start="42" data-duration="2" data-track-index="3">
+    <div id="num5" class="big-num">!</div>
+  </div>
+
+  <!-- SCENE 6: 护城河 44–50s -->
+  <div id="s6" class="clip scene" data-start="44" data-duration="6" data-track-index="3">
+    <div class="scene-inner" style="gap:20px;">
+      <div id="s6-tag" class="tag tag-muted">核心提示</div>
+      <div id="s6-head" class="headline" style="font-size:72px;">
+        高就业率 <span class="hl">≠</span> 高薪<br>护城河才是关键
+      </div>
+      <div id="s6-moats" class="moat-row">
+        <div class="moat-card">
+          <div class="moat-icon">① 证</div>
+          <div class="moat-title">CPA执照</div>
+          <div class="moat-desc">文科含金量最高执照，薪资涨幅+30~50%</div>
+        </div>
+        <div class="moat-card">
+          <div class="moat-icon">② 精</div>
+          <div class="moat-title">行业专精</div>
+          <div class="moat-desc">金融/税务/审计方向，AI难以替代</div>
+        </div>
+        <div class="moat-card">
+          <div class="moat-icon">③ 校</div>
+          <div class="moat-title">名校背景</div>
+          <div class="moat-desc">双非靠CPA逆袭，顶校靠网络赋能</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════ -->
+  <!--  CAPTION / SUBTITLE CLIPS  (track 4)      -->
+  <!--  每句对应解说文案的一行，自动淡入           -->
+  <!-- ══════════════════════════════════════════ -->
+
+  <!-- Scene 1 captions -->
+  <div id="c1a" class="clip cap-bar" data-start="0"   data-duration="3.5" data-track-index="4">
+    <span class="cap-text">文科生选专业，<span class="hl">会计学</span>到底稳不稳？</span>
+  </div>
+  <div id="c1b" class="clip cap-bar" data-start="3.5" data-duration="3.5" data-track-index="4">
+    <span class="cap-text">今天用<span class="hl">2025年</span>的真实数据，跟你把这件事说清楚。</span>
+  </div>
+
+  <!-- Number 1 caption -->
+  <div id="cn1" class="clip cap-bar" data-start="7" data-duration="2" data-track-index="4">
+    <span class="cap-text">第一个问题——</span>
+  </div>
+
+  <!-- Scene 2 captions -->
+  <div id="c2a" class="clip cap-bar" data-start="9"  data-duration="3" data-track-index="4">
+    <span class="cap-text">就业率确实超过<span class="hl">90%</span>，但"文科第一"这个标签，麦可思报告里根本找不到。</span>
+  </div>
+  <div id="c2b" class="clip cap-bar" data-start="12" data-duration="2" data-track-index="4">
+    <span class="cap-text">真正的核心是：<span class="hl">需求口子多、行业覆盖广</span>。</span>
+  </div>
+  <div id="c2c" class="clip cap-bar" data-start="14" data-duration="2" data-track-index="4">
+    <span class="cap-text"><span class="hl">985</span>院校里排第三，双非院校里，当之无愧<span class="hl">第一</span>。</span>
+  </div>
+
+  <!-- Number 2 caption -->
+  <div id="cn2" class="clip cap-bar" data-start="16" data-duration="2" data-track-index="4">
+    <span class="cap-text">第二——</span>
+  </div>
+
+  <!-- Scene 3 captions -->
+  <div id="c3a" class="clip cap-bar" data-start="18" data-duration="3" data-track-index="4">
+    <span class="cap-text">再来看薪资。应届一线城市月薪<span class="hl">6000到12000</span>是起点，</span>
+  </div>
+  <div id="c3b" class="clip cap-bar" data-start="21" data-duration="3" data-track-index="4">
+    <span class="cap-text">考下<span class="hl">CPA</span>年薪跳到15到30万，进四大五年晋升经理<span class="hl">40到60万</span>，</span>
+  </div>
+  <div id="c3c" class="clip cap-bar" data-start="24" data-duration="2" data-track-index="4">
+    <span class="cap-text">合伙人级别<span class="hl">150万</span>打底。这张证，就是核心杠杆。</span>
+  </div>
+
+  <!-- Number 3 caption -->
+  <div id="cn3" class="clip cap-bar" data-start="26" data-duration="2" data-track-index="4">
+    <span class="cap-text">第三——</span>
+  </div>
+
+  <!-- Scene 4 captions -->
+  <div id="c4a" class="clip cap-bar" data-start="28" data-duration="3" data-track-index="4">
+    <span class="cap-text">五条出路：<span class="hl">四大</span>事务所、银行、企业财务、税务事业单位，还有投行券商。</span>
+  </div>
+  <div id="c4b" class="clip cap-bar" data-start="31" data-duration="3" data-track-index="4">
+    <span class="cap-text">企业财务路径最清晰，从出纳开始，一路干到<span class="hl">CFO</span>。</span>
+  </div>
+
+  <!-- Number 4 caption -->
+  <div id="cn4" class="clip cap-bar" data-start="34" data-duration="2" data-track-index="4">
+    <span class="cap-text">第四——</span>
+  </div>
+
+  <!-- Scene 5 captions -->
+  <div id="c5a" class="clip cap-bar" data-start="36" data-duration="3" data-track-index="4">
+    <span class="cap-text">院校怎么选？软科2025排名，前三是<span class="hl">上财、人大、厦大</span>。</span>
+  </div>
+  <div id="c5b" class="clip cap-bar" data-start="39" data-duration="3" data-track-index="4">
+    <span class="cap-text">进不了这几所，<span class="hl">中财、中南财大、东财</span>性价比更高，雇主认可度完全不差。</span>
+  </div>
+
+  <!-- Number ! caption -->
+  <div id="cn5" class="clip cap-bar" data-start="42" data-duration="2" data-track-index="4">
+    <span class="cap-text">最后一点，<span class="hl">很重要</span>——</span>
+  </div>
+
+  <!-- Scene 6 captions -->
+  <div id="c6a" class="clip cap-bar" data-start="44" data-duration="3" data-track-index="4">
+    <span class="cap-text">高就业率，<span class="hl">不等于</span>高薪。护城河三件套：CPA执照、行业专精、名校背景，</span>
+  </div>
+  <div id="c6b" class="clip cap-bar" data-start="47" data-duration="3" data-track-index="4">
+    <span class="cap-text">缺一个，竞争力会明显下降。低端记账岗，正在被<span class="hl">AI</span>替代。</span>
+  </div>
+
+  <!-- ━━━ GSAP Animations ━━━ -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <script>
+    window.__timelines = window.__timelines || {};
+    const tl = gsap.timeline({ paused: true });
+
+    // brand
+    tl.from("#brand", { opacity: 0, duration: 0.6, ease: "power2.out" }, 0.05);
+
+    // glow breathe
+    const cycles = Math.ceil(50 / 4);
+    tl.to("#glow1", { scale: 1.18, opacity: 0.7, duration: 2, ease: "sine.inOut", repeat: cycles, yoyo: true }, 0);
+    tl.to("#glow2", { scale: 1.22, opacity: 0.6, duration: 2.4, ease: "sine.inOut", repeat: cycles, yoyo: true }, 0.6);
+
+    // B-roll fade
+    tl.from("#br1", { opacity: 0, duration: 0.8, ease: "power2.out" }, 0);
+    tl.to(  "#br1", { opacity: 0, duration: 0.6, ease: "power2.in"  }, 11.2);
+    tl.from("#br2", { opacity: 0, duration: 0.8, ease: "power2.out" }, 18);
+    tl.to(  "#br2", { opacity: 0, duration: 0.6, ease: "power2.in"  }, 29.2);
+    tl.from("#br3", { opacity: 0, duration: 0.8, ease: "power2.out" }, 36);
+    tl.to(  "#br3", { opacity: 0, duration: 0.6, ease: "power2.in"  }, 43.2);
+
+    // ── Caption fade-in for every clip ──
+    const caps = [
+      "#c1a",0,   "#c1b",3.5,
+      "#cn1",7,
+      "#c2a",9,   "#c2b",12,   "#c2c",14,
+      "#cn2",16,
+      "#c3a",18,  "#c3b",21,   "#c3c",24,
+      "#cn3",26,
+      "#c4a",28,  "#c4b",31,
+      "#cn4",34,
+      "#c5a",36,  "#c5b",39,
+      "#cn5",42,
+      "#c6a",44,  "#c6b",47,
+    ];
+    for (let i = 0; i < caps.length; i += 2) {
+      tl.from(caps[i], { opacity: 0, y: 10, duration: 0.25, ease: "power2.out" }, caps[i+1] + 0.05);
+    }
+
+    // ── Scene 1 ──
+    tl.from("#s1-tag",  { y: -28, opacity: 0, duration: 0.4, ease: "back.out(2)" },  0.15);
+    tl.from("#s1-head", { y: 70,  opacity: 0, duration: 0.65, ease: "power3.out" },  0.3);
+    tl.from("#s1-body", { y: 40,  opacity: 0, duration: 0.5,  ease: "power2.out" },  0.55);
+
+    // ── Number 1 ──
+    tl.from("#num1", { scale: 0.3, opacity: 0, duration: 0.55, ease: "expo.out" }, 7.1);
+
+    // ── Scene 2 ──
+    tl.from("#s2-tag",  { y: -28, opacity: 0, duration: 0.4,  ease: "back.out(2)" }, 9.1);
+    tl.from("#s2-head", { x: -80, opacity: 0, duration: 0.65, ease: "expo.out" },    9.25);
+    tl.from("#s2-body", { y: 40,  opacity: 0, duration: 0.5,  ease: "power2.out" },  9.5);
+    tl.from("#s2-warn", { x: -40, opacity: 0, duration: 0.5,  ease: "power2.out" },  9.8);
+
+    // ── Number 2 ──
+    tl.from("#num2", { scale: 0.3, opacity: 0, duration: 0.55, ease: "expo.out" }, 16.1);
+
+    // ── Scene 3 ──
+    tl.from("#s3-tag",  { y: -28, opacity: 0, duration: 0.4,  ease: "back.out(2)" }, 18.1);
+    tl.from("#s3-head", { y: 50,  opacity: 0, duration: 0.55, ease: "power3.out" },  18.25);
+    tl.from(".salary-item", { x: -55, opacity: 0, duration: 0.45, ease: "power2.out", stagger: 0.12 }, 18.5);
+    tl.from(".salary-bar",  { scaleX: 0, transformOrigin: "left center", duration: 0.7, ease: "expo.out", stagger: 0.12 }, 18.7);
+
+    // ── Number 3 ──
+    tl.from("#num3", { scale: 0.3, opacity: 0, duration: 0.55, ease: "expo.out" }, 26.1);
+
+    // ── Scene 4 ──
+    tl.from("#s4-tag",  { y: -28, opacity: 0, duration: 0.4,  ease: "back.out(2)" }, 28.1);
+    tl.from("#s4-head", { y: 55,  opacity: 0, duration: 0.6,  ease: "power3.out" },  28.25);
+    tl.from(".dir-pill", { y: 26, opacity: 0, duration: 0.4, ease: "back.out(1.5)", stagger: 0.08 }, 28.5);
+
+    // ── Number 4 ──
+    tl.from("#num4", { scale: 0.3, opacity: 0, duration: 0.55, ease: "expo.out" }, 34.1);
+
+    // ── Scene 5 ──
+    tl.from("#s5-tag",  { y: -28, opacity: 0, duration: 0.4,  ease: "back.out(2)" }, 36.1);
+    tl.from("#s5-head", { y: 50,  opacity: 0, duration: 0.55, ease: "power3.out" },  36.25);
+    tl.from(".rank-item", { x: -65, opacity: 0, duration: 0.45, ease: "expo.out", stagger: 0.1 }, 36.45);
+
+    // ── Number ! ──
+    tl.from("#num5", { scale: 0.3, opacity: 0, duration: 0.55, ease: "expo.out" }, 42.1);
+
+    // ── Scene 6 ──
+    tl.from("#s6-tag",  { y: -28, opacity: 0, duration: 0.4,  ease: "back.out(2)" }, 44.1);
+    tl.from("#s6-head", { y: 55,  opacity: 0, duration: 0.6,  ease: "power3.out" },  44.25);
+    tl.from(".moat-card", { y: 40, opacity: 0, duration: 0.5, ease: "back.out(1.5)", stagger: 0.12 }, 44.55);
+
+    // ── Final fade out ──
+    tl.to(["#s6", "#c6b", "#brand"], { opacity: 0, duration: 0.7, ease: "power2.in" }, 49.1);
+
+    window.__timelines["root"] = tl;
+  </script>
+</div>
+</body>
+</html>

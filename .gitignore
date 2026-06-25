@@ -1,0 +1,6 @@
+.DS_Store
+renders/
+*.mp4
+*.mov
+node_modules/
+.thumbnails/

@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 720px; height: 1280px;
+      overflow: hidden;
+      background: #0d0d10;
+    }
+    #root { position: relative; width: 720px; height: 1280px; }
+
+    /* Sine wave path drawn on canvas */
+    #path-canvas {
+      position: absolute;
+      top: 0; left: 0;
+      width: 720px; height: 1280px;
+      opacity: 0;
+    }
+
+    /* The ball */
+    #ball {
+      position: absolute;
+      width: 36px; height: 36px;
+      background: #2B6BFF;
+      border-radius: 50%;
+      box-shadow: 0 0 24px rgba(43,107,255,0.6), 0 0 60px rgba(43,107,255,0.2);
+      opacity: 0;
+    }
+
+    /* Squash shadow on "floor" */
+    #shadow {
+      position: absolute;
+      height: 10px;
+      background: radial-gradient(ellipse, rgba(43,107,255,0.4) 0%, rgba(43,107,255,0) 70%);
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    /* Decorative grid lines (subtle horizontal) */
+    .grid-line {
+      position: absolute;
+      left: 0; right: 0;
+      height: 1px;
+      background: rgba(255,255,255,0.04);
+    }
+
+    /* Trail dots (5 fading copies) */
+    .trail {
+      position: absolute;
+      border-radius: 50%;
+      background: #2B6BFF;
+      opacity: 0;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+<div data-hf-id="hf-3yv2" id="root" data-composition-id="sineball" data-width="720" data-height="1280" data-start="0" data-duration="6">
+
+  <!-- Grid lines for depth -->
+  <div data-hf-id="hf-1c5y" class="grid-line" style="top: calc(50% - 160px)"></div>
+  <div data-hf-id="hf-5f7f" class="grid-line" style="top: calc(50% - 80px)"></div>
+  <div data-hf-id="hf-k140" class="grid-line" style="top: 50%"></div>
+  <div data-hf-id="hf-bgp9" class="grid-line" style="top: calc(50% + 80px)"></div>
+  <div data-hf-id="hf-sks8" class="grid-line" style="top: calc(50% + 160px)"></div>
+
+  <!-- Path canvas -->
+  <canvas data-hf-id="hf-t8x1" id="path-canvas" width="720" height="1280"></canvas>
+
+  <!-- Trail dots -->
+  <div data-hf-id="hf-1egf" class="trail" id="t1" style="width:28px;height:28px"></div>
+  <div data-hf-id="hf-dxp2" class="trail" id="t2" style="width:22px;height:22px"></div>
+  <div data-hf-id="hf-yxet" class="trail" id="t3" style="width:16px;height:16px"></div>
+  <div data-hf-id="hf-7q60" class="trail" id="t4" style="width:10px;height:10px"></div>
+
+  <!-- Shadow -->
+  <div data-hf-id="hf-2h4t" id="shadow"></div>
+
+  <!-- Ball -->
+  <div data-hf-id="hf-j45q" id="ball"></div>
+
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+
+// ── Draw the sine wave path on canvas ──
+var canvas = document.getElementById('path-canvas');
+var ctx = canvas.getContext('2d');
+
+var CY = 640;  // vertical center
+var AMPLITUDE = 130;
+var WAVELENGTH = 200; // px per cycle
+var X_START = 60;
+var X_END = 660;
+
+function drawSinePath(progress) {
+  ctx.clearRect(0, 0, 720, 1280);
+  // Draw the sine path
+  ctx.beginPath();
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6, 8]);
+  for (var x = X_START; x <= X_END; x += 2) {
+    var y = CY - AMPLITUDE * Math.abs(Math.sin((x - X_START) * Math.PI / WAVELENGTH));
+    if (x === X_START) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Draw control dots at peaks and troughs
+  var dotCount = Math.floor((X_END - X_START) / WAVELENGTH) + 1;
+  for (var i = 0; i <= dotCount; i++) {
+    var dx = X_START + i * WAVELENGTH;
+    var dy = CY - AMPLITUDE; // peaks (absolute sine bounces down from top)
+    ctx.beginPath();
+    ctx.arc(dx, dy, 5, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(255,255,255,0.5)';
+    ctx.fill();
+    // trough dot
+    var tx2 = X_START + (i + 0.5) * WAVELENGTH;
+    if (tx2 <= X_END) {
+      ctx.beginPath();
+      ctx.arc(tx2, CY, 5, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(255,255,255,0.3)';
+      ctx.fill();
+    }
+  }
+}
+drawSinePath(0);
+
+// ── Animation ──
+var tl = gsap.timeline({ paused: true });
+
+// Ball and path fade in
+tl.fromTo('#path-canvas', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' }, 0.2);
+tl.fromTo('#ball',
+  { opacity: 0, scale: 0 },
+  { opacity: 1, scale: 1, duration: 0.35, ease: 'back.out(2)' },
+  0.35
+);
+
+// ── Main ball travel along sine path ──
+var TRAVEL_DURATION = 5.0;
+var TRAIL_HISTORY = [];
+
+var proxy = { t: 0 };
+var ball = document.getElementById('ball');
+var shadow = document.getElementById('shadow');
+var trails = [
+  document.getElementById('t1'),
+  document.getElementById('t2'),
+  document.getElementById('t3'),
+  document.getElementById('t4')
+];
+
+// Store position history for trail
+var posHistory = [];
+
+tl.fromTo(proxy,
+  { t: 0 },
+  {
+    t: 1,
+    duration: TRAVEL_DURATION,
+    ease: 'none',
+    onUpdate: function() {
+      var p = proxy.t;
+      var x = X_START + p * (X_END - X_START);
+      // sine bounce — always positive amplitude (ball bounces above the floor line)
+      var rawSine = Math.abs(Math.sin(p * Math.PI * (X_END - X_START) / WAVELENGTH));
+      var y = CY - rawSine * AMPLITUDE;
+
+      // Squash/stretch: at the bottom (rawSine ≈ 0), ball is wide; at peak (rawSine ≈ 1), ball is tall
+      var stretch = 0.7 + 0.6 * rawSine;
+      var squash  = 1.4 - 0.4 * rawSine;
+
+      gsap.set(ball, {
+        x: x - 18,
+        y: y - 18,
+        scaleY: stretch,
+        scaleX: squash,
+        opacity: 1
+      });
+
+      // Shadow: grows near the floor, shrinks at peak
+      var shadowWidth = 20 + 60 * (1 - rawSine);
+      var shadowAlpha = 0.5 * (1 - rawSine * 0.8);
+      gsap.set(shadow, {
+        x: x - shadowWidth / 2,
+        y: CY + 8,
+        width: shadowWidth,
+        opacity: shadowAlpha
+      });
+
+      // Record position for trail
+      posHistory.push({ x: x, y: y });
+      if (posHistory.length > 120) posHistory.shift();
+
+      // Update trail dots
+      var steps = [18, 12, 7, 3]; // how many frames back each trail dot is
+      trails.forEach(function(trail, i) {
+        var histIdx = posHistory.length - 1 - steps[i] * 2;
+        if (histIdx >= 0) {
+          var hp = posHistory[histIdx];
+          var trailAlpha = (0.35 - i * 0.08);
+          var trailSize = [28, 22, 16, 10][i];
+          gsap.set(trail, {
+            x: hp.x - trailSize/2,
+            y: hp.y - trailSize/2,
+            opacity: trailAlpha
+          });
+        }
+      });
+    }
+  },
+  0.4
+);
+
+// Shadow fades in with ball
+tl.fromTo('#shadow', { opacity: 0 }, { opacity: 1, duration: 0.3 }, 0.4);
+
+// Final fade out
+tl.to(['#ball','#shadow','#path-canvas', '#t1','#t2','#t3','#t4'],
+  { opacity: 0, duration: 0.4, ease: 'power2.in' },
+  5.5
+);
+
+window.__timelines['sineball'] = tl;
+</script>
+</body>
+</html>

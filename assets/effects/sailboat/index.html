@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8">
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      width: 720px; height: 1280px;
+      overflow: hidden;
+      background: #f5f5f3;
+    }
+    #root { position: relative; width: 720px; height: 1280px; }
+
+    /* ── Guide lines ── */
+    /* Crosshair main lines */
+    #guide-h {
+      position: absolute;
+      top: 50%; left: 0;
+      width: 720px; height: 1px;
+      border-top: 1px dashed rgba(80,80,80,0.5);
+      opacity: 0;
+      transform-origin: center;
+    }
+    #guide-v {
+      position: absolute;
+      left: 50%; top: 0;
+      width: 1px; height: 1280px;
+      border-left: 1px dashed rgba(80,80,80,0.5);
+      opacity: 0;
+      transform-origin: center;
+    }
+
+    /* Rule-of-thirds grid */
+    .grid-h {
+      position: absolute;
+      left: 0; width: 720px; height: 1px;
+      border-top: 1px dashed rgba(80,80,80,0.2);
+      opacity: 0;
+    }
+    .grid-v {
+      position: absolute;
+      top: 0; width: 1px; height: 1280px;
+      border-left: 1px dashed rgba(80,80,80,0.2);
+      opacity: 0;
+    }
+
+    /* Safe-frame box */
+    #safe-frame {
+      position: absolute;
+      top: 50%; left: 50%;
+      width: 500px; height: 500px;
+      border: 1px dashed rgba(80,80,80,0.35);
+      opacity: 0;
+      /* GSAP owns position */
+    }
+
+    /* Corner registration marks */
+    .reg-mark {
+      position: absolute;
+      width: 24px; height: 24px;
+      border-color: rgba(60,60,60,0.55);
+      border-style: solid;
+      opacity: 0;
+    }
+    #rm-tl { top: calc(50% - 250px - 0px); left: calc(50% - 250px); border-width: 2px 0 0 2px; }
+    #rm-tr { top: calc(50% - 250px); left: calc(50% + 226px); border-width: 2px 2px 0 0; }
+    #rm-bl { top: calc(50% + 226px); left: calc(50% - 250px); border-width: 0 0 2px 2px; }
+    #rm-br { top: calc(50% + 226px); left: calc(50% + 226px); border-width: 0 2px 2px 0; }
+
+    /* Center crosshair plus mark */
+    #crosshair-plus {
+      position: absolute;
+      top: 50%; left: 50%;
+      opacity: 0;
+    }
+
+    /* ── Sailboat SVG ── */
+    #boat-wrap {
+      position: absolute;
+      top: 50%; left: 50%;
+      opacity: 0;
+    }
+
+    /* ── Caption ── */
+    #caption {
+      position: absolute;
+      bottom: 180px;
+      left: 0; right: 0;
+      text-align: center;
+      font-family: "Noto Sans", Arial, sans-serif;
+      font-size: 20px;
+      font-weight: 400;
+      color: rgba(60,60,60,0.45);
+      letter-spacing: 5px;
+      opacity: 0;
+    }
+
+    /* Corner dots at grid intersections */
+    .intersection {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: rgba(80,80,80,0.35);
+      opacity: 0;
+    }
+  </style>
+</head>
+<body>
+<div id="root"
+     data-composition-id="sailboat"
+     data-width="720"
+     data-height="1280"
+     data-start="0"
+     data-duration="6">
+
+  <!-- Rule-of-thirds grid (6 lines: 2h + 2v inner + 2v outer) -->
+  <div class="grid-h" id="gh1" style="top: calc(100% / 3)"></div>
+  <div class="grid-h" id="gh2" style="top: calc(200% / 3)"></div>
+  <div class="grid-v" id="gv1" style="left: calc(100% / 3)"></div>
+  <div class="grid-v" id="gv2" style="left: calc(200% / 3)"></div>
+
+  <!-- Crosshair main lines -->
+  <div id="guide-h"></div>
+  <div id="guide-v"></div>
+
+  <!-- Safe frame -->
+  <div id="safe-frame"></div>
+
+  <!-- Registration marks at corners of safe frame -->
+  <div class="reg-mark" id="rm-tl"></div>
+  <div class="reg-mark" id="rm-tr"></div>
+  <div class="reg-mark" id="rm-bl"></div>
+  <div class="reg-mark" id="rm-br"></div>
+
+  <!-- Intersection dots (where thirds meet center) -->
+  <div class="intersection" id="int1" style="top:calc(100%/3 - 4px); left:calc(50% - 4px)"></div>
+  <div class="intersection" id="int2" style="top:calc(200%/3 - 4px); left:calc(50% - 4px)"></div>
+  <div class="intersection" id="int3" style="top:calc(50% - 4px); left:calc(100%/3 - 4px)"></div>
+  <div class="intersection" id="int4" style="top:calc(50% - 4px); left:calc(200%/3 - 4px)"></div>
+
+  <!-- Crosshair plus -->
+  <div id="crosshair-plus">
+    <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+      <line x1="15" y1="2" x2="15" y2="28" stroke="rgba(60,60,60,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+      <line x1="2" y1="15" x2="28" y2="15" stroke="rgba(60,60,60,0.6)" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="15" cy="15" r="4" stroke="rgba(60,60,60,0.6)" stroke-width="1.5" fill="none"/>
+    </svg>
+  </div>
+
+  <!-- Sailboat -->
+  <div id="boat-wrap">
+    <svg width="180" height="165" viewBox="0 0 180 165" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <!-- Mast -->
+      <line x1="90" y1="10" x2="90" y2="128" stroke="#2a2a2a" stroke-width="3.5" stroke-linecap="round"/>
+      <!-- Main sail (right) -->
+      <path d="M90 18 L148 115 L90 115 Z" stroke="#2a2a2a" stroke-width="3" fill="rgba(40,40,40,0.06)" stroke-linejoin="round"/>
+      <!-- Jib sail (left) -->
+      <path d="M90 32 L42 108 L90 108 Z" stroke="#2a2a2a" stroke-width="2.5" fill="rgba(40,40,40,0.04)" stroke-linejoin="round"/>
+      <!-- Boom -->
+      <line x1="90" y1="115" x2="148" y2="115" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Hull -->
+      <path d="M30 128 Q90 152 150 128" stroke="#2a2a2a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <!-- Keel hint -->
+      <line x1="90" y1="128" x2="90" y2="145" stroke="#2a2a2a" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- Water wave 1 -->
+      <path d="M15 145 Q37 138 60 145 Q83 152 106 145 Q129 138 152 145 Q165 148 175 145"
+            stroke="#2a2a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- Water wave 2 (lighter) -->
+      <path d="M10 155 Q35 148 58 155 Q82 162 105 155 Q128 148 152 155"
+            stroke="rgba(40,40,40,0.4)" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+    </svg>
+  </div>
+
+  <div id="caption">CENTER · ALIGN · COMPOSE</div>
+
+</div>
+
+<script>
+window.__timelines = window.__timelines || {};
+
+var tl = gsap.timeline({ paused: true });
+
+// Center elements via GSAP
+tl.set('#safe-frame',      { xPercent: -50, yPercent: -50 }, 0);
+tl.set('#crosshair-plus',  { xPercent: -50, yPercent: -50 }, 0);
+tl.set('#boat-wrap',       { xPercent: -50, yPercent: -50 }, 0);
+
+// ── Step 1: Guide lines extend from center outward ──
+// Crosshair H — scales from 0 width at center
+tl.fromTo('#guide-h',
+  { opacity: 1, scaleX: 0, transformOrigin: 'center' },
+  { scaleX: 1, duration: 0.6, ease: 'expo.out' },
+  0.2
+);
+// Crosshair V — scales from 0 height
+tl.fromTo('#guide-v',
+  { opacity: 1, scaleY: 0, transformOrigin: 'center' },
+  { scaleY: 1, duration: 0.6, ease: 'expo.out' },
+  0.3
+);
+
+// ── Step 2: Rule-of-thirds grid fades in ──
+tl.fromTo(['#gh1','#gh2'],
+  { opacity: 0 },
+  { opacity: 1, duration: 0.4, ease: 'power2.out' },
+  0.7
+);
+tl.fromTo(['#gv1','#gv2'],
+  { opacity: 0 },
+  { opacity: 1, duration: 0.4, ease: 'power2.out' },
+  0.8
+);
+
+// Intersection dots pop in
+tl.fromTo(['#int1','#int2','#int3','#int4'],
+  { opacity: 0, scale: 0 },
+  { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(3)', stagger: 0.06 },
+  0.95
+);
+
+// ── Step 3: Safe frame draws in ──
+tl.fromTo('#safe-frame',
+  { opacity: 0, scale: 0.6 },
+  { opacity: 1, scale: 1, duration: 0.5, ease: 'expo.out' },
+  1.1
+);
+
+// Registration marks
+tl.fromTo(['#rm-tl','#rm-tr','#rm-bl','#rm-br'],
+  { opacity: 0 },
+  { opacity: 1, duration: 0.3, stagger: 0.07, ease: 'power2.out' },
+  1.4
+);
+
+// ── Step 4: Crosshair plus mark ──
+tl.fromTo('#crosshair-plus',
+  { opacity: 0, scale: 0 },
+  { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(2)' },
+  1.55
+);
+
+// ── Step 5: Boat scales in from center ──
+tl.fromTo('#boat-wrap',
+  { opacity: 0, scale: 0.3, y: 30 },
+  { opacity: 1, scale: 1, y: 0, duration: 0.55, ease: 'back.out(1.5)' },
+  1.8
+);
+
+// ── Ambient: boat bobs gently ──
+var bobRepeat = Math.ceil(3.5 / 0.9) - 1;
+tl.to('#boat-wrap', {
+  yPercent: -53,
+  duration: 0.9,
+  repeat: bobRepeat,
+  yoyo: true,
+  ease: 'sine.inOut'
+}, 2.5);
+
+// Caption fades in
+tl.fromTo('#caption',
+  { opacity: 0, y: 12 },
+  { opacity: 1, y: 0, duration: 0.5, ease: 'power2.out' },
+  2.4
+);
+
+// Grid lines breathe (very subtle)
+var glBreath = Math.ceil(3.0 / 1.5) - 1;
+tl.to(['#guide-h','#guide-v'],
+  { opacity: 0.3, duration: 1.5, repeat: glBreath, yoyo: true, ease: 'sine.inOut' },
+  2.8
+);
+
+window.__timelines['sailboat'] = tl;
+</script>
+</body>
+</html>
