@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<title>动效素材库</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    background: #0d0d10;
+    color: #fff;
+    font-family: "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+    min-height: 100vh;
+    padding: 48px 40px;
+  }
+  h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: #fff;
+  }
+  .subtitle {
+    color: #666;
+    font-size: 14px;
+    margin-bottom: 48px;
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 32px;
+    max-width: 960px;
+  }
+  .card {
+    background: #18181c;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid #222;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: #444; }
+
+  /* Preview embed */
+  .preview {
+    width: 100%;
+    height: 320px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #111;
+    position: relative;
+    overflow: hidden;
+  }
+  .preview video {
+    height: 320px;
+    width: auto;
+    object-fit: contain;
+  }
+
+  /* Card info */
+  .info {
+    padding: 20px 24px 24px;
+  }
+  .tag {
+    display: inline-block;
+    background: #FF6200;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .name {
+    font-size: 20px;
+    font-weight: 700;
+    margin-bottom: 6px;
+    color: #fff;
+  }
+  .desc {
+    font-size: 13px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+  }
+  .btn {
+    flex: 1;
+    padding: 10px 0;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: center;
+    text-decoration: none;
+    display: block;
+    border: none;
+    transition: opacity 0.15s;
+  }
+  .btn:hover { opacity: 0.8; }
+  .btn-primary {
+    background: #FF6200;
+    color: #fff;
+  }
+  .btn-secondary {
+    background: #252528;
+    color: #ccc;
+  }
+
+  /* Usage code block */
+  .usage {
+    margin-top: 40px;
+    max-width: 960px;
+    background: #18181c;
+    border: 1px solid #222;
+    border-radius: 12px;
+    padding: 24px;
+  }
+  .usage h2 { font-size: 16px; color: #aaa; margin-bottom: 16px; font-weight: 400; }
+  .usage code {
+    display: block;
+    font-family: "SF Mono", "Menlo", monospace;
+    font-size: 13px;
+    color: #FF6200;
+    background: #111;
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    white-space: pre;
+  }
+  .usage .comment { color: #555; }
+
+  footer {
+    margin-top: 48px;
+    color: #333;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<h1>动效素材库</h1>
+<p class="subtitle">4个独立动效 · HTML可编辑 · MP4可直接导入剪映</p>
+
+<div class="grid">
+
+  <!-- 01 Spinner -->
+  <div class="card">
+    <div class="preview">
+      <video src="render-spinner.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <div class="info">
+      <span class="tag">01</span>
+      <div class="name">旋转弧形 Spinner</div>
+      <div class="desc">8段弧形绕中心旋转，渐变透明度拖尾，模拟 Mac 加载动画。深色背景，5秒。</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="spinner/index.html" target="_blank">浏览器预览</a>
+        <a class="btn btn-secondary" href="render-spinner.mp4" download>下载 MP4</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 02 Typing -->
+  <div class="card">
+    <div class="preview">
+      <video src="render-typing.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <div class="info">
+      <span class="tag">02</span>
+      <div class="name">文字逐字打印</div>
+      <div class="desc">"给我一个号" 逐字弹出，带 ghost 占位字 + 光标闪烁 + 下划线展开。深色背景，5秒。</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="typing/index.html" target="_blank">浏览器预览</a>
+        <a class="btn btn-secondary" href="render-typing.mp4" download>下载 MP4</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 03 Sine Ball -->
+  <div class="card">
+    <div class="preview">
+      <video src="render-sineball.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <div class="info">
+      <span class="tag">03</span>
+      <div class="name">蓝球正弦弹跳</div>
+      <div class="desc">蓝色小球沿正弦波路径弹跳，落地挤压变形，拖尾渐隐，地面投影。深色背景，6秒。</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="sineball/index.html" target="_blank">浏览器预览</a>
+        <a class="btn btn-secondary" href="render-sineball.mp4" download>下载 MP4</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- 04 Sailboat -->
+  <div class="card">
+    <div class="preview">
+      <video src="render-sailboat.mp4" autoplay muted loop playsinline></video>
+    </div>
+    <div class="info">
+      <span class="tag">04</span>
+      <div class="name">帆船 + 参考线展开</div>
+      <div class="desc">十字参考线从中心延伸，三分法网格渐入，安全框展开，帆船缩放入场后轻柔摇晃。浅色背景，6秒。</div>
+      <div class="actions">
+        <a class="btn btn-primary" href="sailboat/index.html" target="_blank">浏览器预览</a>
+        <a class="btn btn-secondary" href="render-sailboat.mp4" download>下载 MP4</a>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- 渲染/修改说明 -->
+<div class="usage">
+  <h2>下次要用直接说 · 快速命令</h2>
+  <code><span class="comment"># 重新渲染某个动效为 MP4（在对应目录下运行）</span>
+cd ~/Desktop/douyin-effects/spinner  && npx hyperframes render --output ../render-spinner.mp4
+cd ~/Desktop/douyin-effects/typing   && npx hyperframes render --output ../render-typing.mp4
+cd ~/Desktop/douyin-effects/sineball && npx hyperframes render --output ../render-sineball.mp4
+cd ~/Desktop/douyin-effects/sailboat && npx hyperframes render --output ../render-sailboat.mp4</code>
+  <code><span class="comment"># 打开预览（实时编辑）</span>
+cd ~/Desktop/douyin-effects/spinner && npx hyperframes preview --port 3461</code>
+  <code><span class="comment"># 修改文字内容 → 打开对应 index.html，搜索中文字直接改 → 重新 render</span>
+# 02-typing 里改 "给我一个号" 五个字
+# 03-sineball 里改 #2B6BFF 换球色
+# 04-sailboat 里改 body background 换背景色</code>
+</div>
+
+<footer>~/Desktop/douyin-effects · 2024 · 4 effects · HyperFrames</footer>
+
+</body>
+</html>
